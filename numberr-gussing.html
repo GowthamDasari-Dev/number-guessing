@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Number Guessing Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+  body {
+    background: linear-gradient(135deg, #6b73ff 0%, #000dff 100%);
+    color: white;
+    font-family: 'Roboto Mono', monospace;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #game-container {
+    background: rgba(0, 0, 30, 0.8);
+    border-radius: 20px;
+    padding: 40px 60px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+  }
+  h1 {
+    margin-bottom: 10px;
+    font-size: 2.75rem;
+    letter-spacing: 2px;
+  }
+  p.description {
+    margin: 0 0 30px 0;
+    font-size: 1.1rem;
+    color: #bbb;
+  }
+  input[type="number"] {
+    font-size: 1.4rem;
+    padding: 10px;
+    width: 120px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  button {
+    font-size: 1.2rem;
+    background-color: #5ec576;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #003300;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+    user-select: none;
+  }
+  button:hover {
+    background-color: #48b45f;
+  }
+  #feedback {
+    font-size: 1.3rem;
+    margin: 20px 0 10px 0;
+    min-height: 28px;
+    font-weight: 600;
+  }
+  #attempts {
+    font-size: 1rem;
+    color: #a0d9a0;
+  }
+  #footer {
+    margin-top: 30px;
+    font-size: 0.8rem;
+    color: #777;
+  }
+</style>
+</head>
+<body>
+  <div id="game-container" role="main" aria-label="Number guessing game">
+    <h1>Number Guessing Game</h1>
+    <p class="description">Guess the number between 1 and 100. You have 10 attempts!</p>
+    <input 
+      type="number" 
+      id="guess-input" 
+      min="1" max="100" 
+      placeholder="Enter your guess" 
+      aria-label="Guess input"
+    />
+    <br />
+    <button id="guess-button">Guess</button>
+    <button id="restart-button" style="display:none; margin-left: 10px;">Restart</button>
+    <div id="feedback" role="alert" aria-live="polite"></div>
+    <div id="attempts" aria-live="polite"></div>
+    <div id="footer">Made for fun and learning</div>
+  </div>
+  <script>
+    (() => {
+      const maxAttempts = 10;
+      const minNumber = 1;
+      const maxNumber = 100;
+      let secretNumber;
+      let attemptsLeft;
+      const guessInput = document.getElementById('guess-input');
+      const guessButton = document.getElementById('guess-button');
+      const restartButton = document.getElementById('restart-button');
+      const feedback = document.getElementById('feedback');
+      const attempts = document.getElementById('attempts');
+
+      function initGame() {
+        secretNumber = Math.floor(Math.random() * (maxNumber - minNumber + 1)) + minNumber;
+        attemptsLeft = maxAttempts;
+        feedback.textContent = '';
+        attempts.textContent = `Attempts left: ${attemptsLeft}`;
+        guessInput.disabled = false;
+        guessButton.disabled = false;
+        restartButton.style.display = 'none';
+        guessInput.value = '';
+        guessInput.focus();
+        console.log('Secret number (for testing):', secretNumber); // You can remove this line later
+      }
+
+      function endGame(win) {
+        guessInput.disabled = true;
+        guessButton.disabled = true;
+        restartButton.style.display = 'inline-block';
+        if (win) {
+          feedback.textContent = `🎉 Congrats! You guessed it right: ${secretNumber}`;
+          feedback.style.color = '#5ec576';
+        } else {
+          feedback.textContent = `💥 Game over! The number was: ${secretNumber}`;
+          feedback.style.color = '#ff4c4c';
+        }
+      }
+
+      function checkGuess() {
+        let guess = parseInt(guessInput.value, 10);
+        if (isNaN(guess) || guess < minNumber || guess > maxNumber) {
+          feedback.textContent = `Please enter a valid number between ${minNumber} and ${maxNumber}.`;
+          feedback.style.color = '#ffcc00';
+          guessInput.value = '';
+          guessInput.focus();
+          return;
+        }
+
+        attemptsLeft--;
+
+        if (guess === secretNumber) {
+          endGame(true);
+          return;
+        }
+
+        if (attemptsLeft <= 0) {
+          endGame(false);
+          return;
+        }
+
+        if (guess < secretNumber) {
+          feedback.textContent = '📉 Too low! Try a higher number.';
+          feedback.style.color = '#80c7ff';
+        } else {
+          feedback.textContent = '📈 Too high! Try a lower number.';
+          feedback.style.color = '#ff8080';
+        }
+
+        attempts.textContent = `Attempts left: ${attemptsLeft}`;
+        guessInput.value = '';
+        guessInput.focus();
+      }
+
+      guessButton.addEventListener('click', checkGuess);
+      guessInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          checkGuess();
+        }
+      });
+      restartButton.addEventListener('click', initGame);
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>
+
